@@ -64,4 +64,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: dp2268/fastapi-calculator2:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-calculator2:latest
