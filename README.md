@@ -1,19 +1,40 @@
 # FastAPI Calculator
 
-FastAPI project extended with SQLAlchemy database models (`User` and `Calculation`), Pydantic validation schemas, password hashing utilities, a calculation factory, unit and PostgreSQL integration tests, and a GitHub Actions CI/CD pipeline that deploys to Docker Hub.
+A FastAPI backend service supporting user registration and login, BREAD operations (Browse, Read, Edit, Add, Delete) for calculations backed by PostgreSQL, automated integration testing with `pytest`, and CI/CD deployment to Docker Hub via GitHub Actions.
+
+## Features
+
+- **User Authentication**
+  - `POST /users/register` — Register a new user account (`201 Created`)
+  - `POST /users/login` — Authenticate an existing user (`200 OK`)
+- **Calculations (BREAD)**
+  - `GET /calculations` — Browse all calculations
+  - `GET /calculations/{id}` — Read a single calculation by ID
+  - `POST /calculations` — Add a new calculation (`201 Created`)
+  - `PUT /calculations/{id}` / `PATCH /calculations/{id}` — Edit an existing calculation
+  - `DELETE /calculations/{id}` — Delete a calculation
+- **Legacy Compatibility Routes**
+  - `GET /` — Service root / health check
+  - `POST /calculate` — Direct calculation endpoint
+- **Interactive API Docs**
+  - Swagger UI available at `/docs`
 
 ## Project Structure
 
-- `models.py`: SQLAlchemy `User` and `Calculation` models (with unique constraints, foreign keys, and timestamps).
-- `schemas.py`: Pydantic schemas (`UserCreate`, `UserRead`, `CalculationCreate`, `CalculationRead`).
-- `security.py`: Password hashing and verification helpers.
-- `calculation_factory.py`: Calculation types and factory for `Add`, `Sub`, `Multiply`, and `Divide`.
-- `tests/`: Unit and integration test suites (`test_user_unit.py`, `test_user_integration.py`, `test_calculation_unit.py`, `test_calculation_integration.py`).
-- `.github/workflows/ci-cd.yml`: GitHub Actions workflow running tests against PostgreSQL and pushing the Docker image on success.
+- `main.py` — FastAPI application entry point and legacy routes
+- `database.py` — SQLAlchemy engine, session management, and DB dependency
+- `models.py` — SQLAlchemy ORM models
+- `schemas.py` — Pydantic request/response schemas
+- `calculation_factory.py` — Factory logic for calculation operations
+- `routers/users.py` — User registration and login routes
+- `routers/calculations.py` — Calculation BREAD routes
+- `tests/` — Unit and API integration tests (`test_api_integration.py`, etc.)
 
-## Running Tests Locally
+## Local Setup
 
-Make sure dependencies are installed, then run the unit and integration tests (ignoring the Playwright E2E suite if not configured locally):
+### 1. Start PostgreSQL
 
-```bash
-PYTHONPATH=. python -m pytest -v
+Run a local PostgreSQL container on port `5433` matching the test configuration:
+
+```powershell
+docker run --name fastapi-pg -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=app_test -p 5433:5432 -d postgres:16
