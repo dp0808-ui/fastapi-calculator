@@ -18,7 +18,7 @@ def _register_user(payload: UserAuthRequest, db: Session) -> TokenResponse:
             detail="Email is already registered",
         )
 
-    user = User(email=email, hashed_password=hash_password(payload.password))
+    user = User(email=email, password_hash=hash_password(payload.password))
     db.add(user)
     db.commit()
     db.refresh(user)
@@ -30,7 +30,7 @@ def _register_user(payload: UserAuthRequest, db: Session) -> TokenResponse:
 def _login_user(payload: UserAuthRequest, db: Session) -> TokenResponse:
     email = payload.email.lower().strip()
     user = db.query(User).filter(User.email == email).first()
-    if not user or not verify_password(payload.password, user.hashed_password):
+    if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
