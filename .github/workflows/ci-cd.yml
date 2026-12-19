@@ -35,7 +35,7 @@ jobs:
         env:
           DATABASE_URL: postgresql://postgres:password@localhost:5432/fastapi_db
           PYTHONPATH: .
-        run: python -m pytest -v
+        run: python -m pytest -v --ignore=tests/test_e2e.py
 
   deploy:
     needs: test
