@@ -1,0 +1,42 @@
+﻿<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>Login</title></head>
+<body>
+  <h1>Sign In</h1>
+  <form id="login-form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" type="email" required />
+    <label for="password">Password</label>
+    <input id="password" type="password" required />
+    <button type="submit">Login</button>
+  </form>
+  <p id="message" role="status"></p>
+  <script>
+    const form = document.getElementById("login-form");
+    const msg = document.getElementById("message");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      if (!email || !password) {
+        msg.textContent = "Email and password are required."; return;
+      }
+      const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.access_token) {
+        localStorage.setItem("access_token", data.access_token);
+        msg.textContent = data.message || "Login successful.";
+      } else if (res.status === 401) {
+        msg.textContent = "Invalid credentials.";
+      } else {
+        msg.textContent = data.detail || "Login failed.";
+      }
+    });
+  </script>
+</body>
+</html>
