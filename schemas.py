@@ -41,3 +41,23 @@ class CalculationRead(BaseModel):
     result: float
     user_id: int | None = None
     created_at: datetime
+from pydantic import BaseModel, EmailStr
+from calculation_factory import CalculationType
+
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class LoginResponse(BaseModel):
+    message: str
+    user_id: int
+    username: str
+    email: EmailStr
+
+
+class CalculationUpdate(BaseModel):
+    a: float | None = None
+    b: float | None = None
+    type: CalculationType | None = None
