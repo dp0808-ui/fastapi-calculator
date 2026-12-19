@@ -1,4 +1,5 @@
-﻿from fastapi import APIRouter, Depends, HTTPException, status
+﻿import uuid
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from auth import create_access_token, hash_password, verify_password
@@ -18,7 +19,14 @@ def _register_user(payload: UserAuthRequest, db: Session) -> TokenResponse:
             detail="Email is already registered",
         )
 
-    user = User(email=email, password_hash=hash_password(payload.password))
+    base_username = email.split("@", 1)[0][:20] or "user"
+    username = f"{base_username}_{uuid.uuid4().hex[:6]}"
+
+    user = User(
+        username=username,
+        email=email,
+        password_hash=hash_password(payload.password),
+    )
     db.add(user)
     db.commit()
     db.refresh(user)
