@@ -34,7 +34,8 @@ jobs:
       - name: Run pytest
         env:
           DATABASE_URL: postgresql://postgres:password@localhost:5432/fastapi_db
-        run: pytest -v
+          PYTHONPATH: .
+        run: python -m pytest -v
 
   deploy:
     needs: test
@@ -52,4 +53,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/fastapi-calculator2:latest
+          tags: dp2268/fastapi-calculator2:latest
