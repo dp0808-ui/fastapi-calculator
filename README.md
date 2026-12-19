@@ -1,40 +1,29 @@
-# FastAPI Calculator
+# FastAPI Calculator (JWT Auth, Front-End & CI/CD)
 
-A FastAPI backend service supporting user registration and login, BREAD operations (Browse, Read, Edit, Add, Delete) for calculations backed by PostgreSQL, automated integration testing with `pytest`, and CI/CD deployment to Docker Hub via GitHub Actions.
+A FastAPI backend and HTML/JS front-end featuring JWT-based user registration and login, PostgreSQL/SQLAlchemy persistence, Playwright end-to-end (E2E) tests, and an automated GitHub Actions CI/CD pipeline that builds and pushes the Docker image to Docker Hub.
 
-## Features
+## Links
 
-- **User Authentication**
-  - `POST /users/register` — Register a new user account (`201 Created`)
-  - `POST /users/login` — Authenticate an existing user (`200 OK`)
-- **Calculations (BREAD)**
-  - `GET /calculations` — Browse all calculations
-  - `GET /calculations/{id}` — Read a single calculation by ID
-  - `POST /calculations` — Add a new calculation (`201 Created`)
-  - `PUT /calculations/{id}` / `PATCH /calculations/{id}` — Edit an existing calculation
-  - `DELETE /calculations/{id}` — Delete a calculation
-- **Legacy Compatibility Routes**
-  - `GET /` — Service root / health check
-  - `POST /calculate` — Direct calculation endpoint
-- **Interactive API Docs**
-  - Swagger UI available at `/docs`
+- **GitHub Repository:** https://github.com/dp0808-ui/fastapi-calculator
+- **Docker Hub Repository:** https://hub.docker.com/r/dp2268/fastapi-calculator2
 
 ## Project Structure
 
-- `main.py` — FastAPI application entry point and legacy routes
-- `database.py` — SQLAlchemy engine, session management, and DB dependency
-- `models.py` — SQLAlchemy ORM models
-- `schemas.py` — Pydantic request/response schemas
-- `calculation_factory.py` — Factory logic for calculation operations
-- `routers/users.py` — User registration and login routes
-- `routers/calculations.py` — Calculation BREAD routes
-- `tests/` — Unit and API integration tests (`test_api_integration.py`, etc.)
+- `main.py` — FastAPI app setup, router registration, `/static` mount, and `/register` + `/login` HTML routes
+- `routers/users.py` — `/register` and `/login` authentication endpoints (plus `/users/*` compatibility routes)
+- `auth.py` — `bcrypt` password hashing and `PyJWT` token creation/verification
+- `schemas.py` — Pydantic request/response schemas (including auth and token schemas)
+- `models.py` — SQLAlchemy models (`User` with `password_hash`, `username`, `email`, etc.)
+- `database.py` — SQLAlchemy engine and `get_db` dependency
+- `static/register.html` — Registration form and client-side validation
+- `static/login.html` — Login form and client-side validation
+- `tests/test_e2e_auth.py` — Playwright E2E tests for registration and login flows
+- `.github/workflows/ci-cd.yml` — GitHub Actions CI/CD pipeline (`test` + `deploy` to Docker Hub)
 
-## Local Setup
+## Running the Application & Front-End
 
-### 1. Start PostgreSQL
+### Option 1: Run Locally with Uvicorn
 
-Run a local PostgreSQL container on port `5433` matching the test configuration:
-
-```powershell
-docker run --name fastapi-pg -e POSTGRES_USER=app -e POSTGRES_PASSWORD=app -e POSTGRES_DB=app_test -p 5433:5432 -d postgres:16
+1. Install dependencies:
+   ```powershell
+   python -m pip install -r requirements.txt
