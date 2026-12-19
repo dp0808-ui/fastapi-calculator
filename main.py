@@ -40,3 +40,21 @@ def calculate(op: str = Query(...), a: float = Query(...), b: float = Query(...)
     result = CalculationFactory.create(calc_type).compute(a, b)
     return {"result": result}
 
+
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR.mkdir(exist_ok=True)
+
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+@app.get("/register", include_in_schema=False)
+def register_page():
+    return FileResponse(STATIC_DIR / "register.html")
+
+@app.get("/login", include_in_schema=False)
+def login_page():
+    return FileResponse(STATIC_DIR / "login.html")
