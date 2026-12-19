@@ -1,12 +1,6 @@
-Running Tests Locally:
+\## Running Tests Locally
 
-python -m pip install -r requirements.txt
+```bash
 
-python -m pytest tests/test\_user\_unit.py -v
-
-
-
-Docker Hub:
-
-https://hub.docker.com/r/dp2268/fastapi-calculator2
+PYTHONPATH=. python -m pytest -v --ignore=tests/test\_e2e.py
 
